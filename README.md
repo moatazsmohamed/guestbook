@@ -203,3 +203,7 @@ docker logs <container-id>
 # Kubernetes
 kubectl logs deployment/guestbook-js
 ```
+
+## Local review boundaries
+
+Use an isolated Redis instance, verify adding and listing entries and the health endpoint, and test behavior with Redis unavailable. The `npm test` script is a placeholder and is not evidence of coverage. Review configuration/debug endpoints before any public deployment; do not expose real environment variables or credentials.
