@@ -1,3 +1,35 @@
+<div align="center">
+
+<img src="docs/guestbook-v2.png" alt="Existing guestbook interface screenshot" width="760" />
+
+# JavaScript Guestbook · Learning Project
+
+**Leave a message, persist it and explore container-based deployment.**
+
+Node.js guestbook application with Express routing and Redis storage, maintained as a learning/project exercise rather than a commercial product.
+
+[Existing setup and contribution details](README.md) · [Public UI](public/)
+
+</div>
+
+---
+
+### Product snapshot
+
+| Experience | What this edition contains |
+| --- | --- |
+| **Create** | Guest messages and frontend interaction |
+| **Persist** | Redis with in-memory fallback |
+| **Deploy** | Docker/Kubernetes examples plus health checks |
+
+**Technology:** Node.js · Express · Redis · HTML/CSS · Docker
+
+**Visual identity:** Existing simple guestbook presentation · muted khaki `#BDB76B` · Gill Sans.
+
+**Scope & status:** Educational application; no production/uptime or financial claims.
+
+---
+
 # JavaScript Guestbook Application
 
 A simple guestbook web application built with Node.js, Express, and Redis.
