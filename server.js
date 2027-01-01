@@ -39,7 +39,7 @@ let redisSlaveClient = null;
 async function initRedis() {
   try {
     const redisUrl = findRedisURL();
-    console.log('Redis URL:', redisUrl || 'Not found, using in-memory storage');
+    console.log(redisUrl ? 'Redis configured; connecting' : 'Redis not configured; using in-memory storage');
     
     if (redisUrl) {
       // Initialize master connection
@@ -48,7 +48,7 @@ async function initRedis() {
       });
       
       redisClient.on('error', (err) => {
-        console.error('Redis Master Error:', err);
+        console.error('Redis master connection error');
         redisClient = null;
       });
       
@@ -77,7 +77,7 @@ async function initRedis() {
       }
     }
   } catch (error) {
-    console.log('Redis not available, using in-memory storage:', error.message);
+    console.log('Redis not available, using in-memory storage');
     redisClient = null;
     redisSlaveClient = null;
   }
@@ -110,7 +110,7 @@ async function getList(key) {
     // Fallback to in-memory storage
     return memoryStore.get(key) || [];
   } catch (error) {
-    console.error('Error getting list:', error);
+    console.error('Error getting list');
     return memoryStore.get(key) || [];
   }
 }
@@ -129,7 +129,7 @@ async function appendToList(item, key) {
     memoryStore.set(key, currentList);
     return currentList;
   } catch (error) {
-    console.error('Error appending to list:', error);
+    console.error('Error appending to list');
     // Fallback to in-memory storage
     const currentList = memoryStore.get(key) || [];
     currentList.push(item);
@@ -144,7 +144,7 @@ app.get('/lrange/:key', async (req, res) => {
     const items = await getList(req.params.key);
     res.json(items);
   } catch (error) {
-    res.status(500).json({ error: 'Error getting list: ' + error.message });
+    res.status(500).json({ error: 'Error getting list' });
   }
 });
 
@@ -153,7 +153,7 @@ app.get('/rpush/:key/:value', async (req, res) => {
     const items = await appendToList(req.params.value, req.params.key);
     res.json(items);
   } catch (error) {
-    res.status(500).json({ error: 'Error adding to list: ' + error.message });
+    res.status(500).json({ error: 'Error adding to list' });
   }
 });
 
@@ -166,16 +166,13 @@ app.get('/info', async (req, res) => {
       res.send('In-memory datastore (not redis)\n');
     }
   } catch (error) {
-    res.status(500).send('Error getting DB info: ' + error.message);
+    res.status(500).send('Error getting DB info');
   }
 });
 
 app.get('/env', (req, res) => {
-  const environment = {};
-  for (const [key, value] of Object.entries(process.env)) {
-    environment[key] = value;
-  }
-  res.json(environment);
+  // Public diagnostic endpoint: report only non-sensitive application state.
+  res.json({ service: 'guestbook', storage: redisClient ? 'redis' : 'memory' });
 });
 
 app.get('/hello', (req, res) => {
@@ -228,6 +225,6 @@ async function startServer() {
 }
 
 startServer().catch(error => {
-  console.error('Failed to start server:', error);
+  console.error('Failed to start server');
   process.exit(1);
 });
