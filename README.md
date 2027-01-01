@@ -146,7 +146,7 @@ docker run -p 3000:3000 --link redis:redis-master guestbook-js:v1
 - `GET /lrange/:key` - Get all entries for a key
 - `GET /rpush/:key/:value` - Add a new entry
 - `GET /info` - Database information
-- `GET /env` - Environment variables
+- `GET /env` - Non-sensitive application/storage status (no environment values)
 - `GET /hello` - Health check endpoint
 
 ## Architecture
@@ -173,7 +173,7 @@ The application follows a simple architecture:
 
 - `npm start` - Start the production server
 - `npm run dev` - Start development server with auto-restart
-- `npm test` - Run tests (placeholder)
+- `npm test` - Run local HTTP and frontend rendering regression tests (Node.js 20+)
 
 ### Code Structure
 
@@ -189,7 +189,7 @@ The application includes several monitoring endpoints:
 
 - `/hello` - Basic health check
 - `/info` - Database status information
-- `/env` - Environment configuration (be careful in production)
+- `/env` - Non-sensitive application/storage status; no environment variables or connection strings
 
 The Kubernetes deployment includes:
 - Liveness probe on `/hello`
@@ -200,7 +200,8 @@ The Kubernetes deployment includes:
 
 - Helmet.js for security headers
 - CORS support for cross-origin requests
-- Input validation and sanitization
+- Guestbook text rendered literally rather than as HTML
+- Public application status excludes environment variables; Redis connection errors omit connection strings
 - Non-root user in Docker container
 - Security-focused Docker image
 
@@ -238,4 +239,4 @@ kubectl logs deployment/guestbook-js
 
 ## Local review boundaries
 
-Use an isolated Redis instance, verify adding and listing entries and the health endpoint, and test behavior with Redis unavailable. The `npm test` script is a placeholder and is not evidence of coverage. Review configuration/debug endpoints before any public deployment; do not expose real environment variables or credentials.
+Use an isolated Redis instance, verify adding and listing entries and the health endpoint, and test behavior with Redis unavailable. The `npm test` checks use synthetic environment values, in-memory HTTP requests, a simulated Redis startup failure and a JavaScript rendering test. They do not validate real Redis or Kubernetes deployment. Review configuration/debug endpoints before any public deployment; do not expose real environment variables or credentials.
